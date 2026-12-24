@@ -78,8 +78,11 @@ void SetEfficiencyMode(bool enabled) {
 		sizeof(state));
 }
 
-void TrimProcessMemory() {
+void ReleaseHeapMemory() {
 	_heapmin();
+}
+
+void TrimWorkingSet() {
 	SetProcessWorkingSetSize(
 		GetCurrentProcess(),
 		static_cast<SIZE_T>(-1),
@@ -91,7 +94,10 @@ void TrimProcessMemory() {
 void SetEfficiencyMode(bool) {
 }
 
-void TrimProcessMemory() {
+void ReleaseHeapMemory() {
+}
+
+void TrimWorkingSet() {
 }
 
 #endif // Q_OS_WIN
@@ -237,14 +243,20 @@ private:
 
 		QPixmapCache::clear();
 		AyuDatabase::shrinkMemory();
+		ReleaseHeapMemory();
 
 		if (hasActiveCall()) {
 			if (_efficiencyActive) {
 				SetEfficiencyMode(false);
 				_efficiencyActive = false;
 			}
+			if (!_trimmedInCurrentSleep) {
+				TrimWorkingSet();
+				_trimmedInCurrentSleep = true;
+			}
 		} else {
-			TrimProcessMemory();
+			TrimWorkingSet();
+			_trimmedInCurrentSleep = true;
 			if (!_efficiencyActive) {
 				SetEfficiencyMode(true);
 				_efficiencyActive = true;
@@ -259,6 +271,7 @@ private:
 	void exitBackgroundSleep() {
 		_sleepTimer.cancel();
 		_periodicTimer.cancel();
+		_trimmedInCurrentSleep = false;
 		if (_efficiencyActive) {
 			SetEfficiencyMode(false);
 			_efficiencyActive = false;
@@ -267,6 +280,7 @@ private:
 
 	bool _initialized = false;
 	bool _efficiencyActive = false;
+	bool _trimmedInCurrentSleep = false;
 	base::Timer _sleepTimer;
 	base::Timer _periodicTimer;
 	rpl::lifetime _lifetime;
