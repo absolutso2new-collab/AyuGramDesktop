@@ -500,6 +500,7 @@ public:
 		not_null<HistoryView::ElementDelegate*> delegate,
 		int from,
 		int till);
+	void unloadAllHeavyViewParts();
 
 	void registerShownSpoiler(not_null<ViewElement*> view);
 	void hideShownSpoilers();

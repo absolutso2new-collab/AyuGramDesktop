@@ -1125,6 +1125,12 @@ void AyuSettings::setReduceNetworkActivity(bool val) {
 	save();
 }
 
+void AyuSettings::setBackgroundSleepMode(bool val) {
+	if (_backgroundSleepMode.current() == val) return;
+	_backgroundSleepMode = val;
+	save();
+}
+
 void AyuSettings::setAvatarCorners(int val) {
 	if (_avatarCorners.current() == val) return;
 	_avatarCorners = val;
@@ -1244,6 +1250,7 @@ void to_json(nlohmann::json &j, const AyuSettings &s) {
 		{"improveLinkPreviews", s._improveLinkPreviews.current()},
 		{"crashReporting", s._crashReporting.current()},
 		{"reduceNetworkActivity", s._reduceNetworkActivity.current()},
+		{"backgroundSleepMode", s._backgroundSleepMode.current()},
 		{"avatarCorners", s._avatarCorners.current()},
 		{"singleCornerRadius", s._singleCornerRadius.current()},
 		{"streamerMode", s._streamerMode.current()},
@@ -1360,6 +1367,7 @@ void from_json(const nlohmann::json &j, AyuSettings &s) {
 	s._improveLinkPreviews = ValueOr(j, "improveLinkPreviews", defaults._improveLinkPreviews.current());
 	s._crashReporting = ValueOr(j, "crashReporting", defaults._crashReporting.current());
 	s._reduceNetworkActivity = ValueOr(j, "reduceNetworkActivity", defaults._reduceNetworkActivity.current());
+	s._backgroundSleepMode = ValueOr(j, "backgroundSleepMode", defaults._backgroundSleepMode.current());
 	s._avatarCorners = ValueOr(j, "avatarCorners", defaults._avatarCorners.current());
 	s._singleCornerRadius = ValueOr(j, "singleCornerRadius", defaults._singleCornerRadius.current());
 	s._streamerMode = ValueOr(j, "streamerMode", defaults._streamerMode.current());

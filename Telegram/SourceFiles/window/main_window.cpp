@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/main_window.h"
 
 #include "api/api_updates.h"
+#include "ayu/features/memory_optimizer/memory_optimizer.h"
 #include "apiwrap.h"
 #include "base/crc32hash.h"
 #include "base/options.h"
@@ -666,6 +667,7 @@ void MainWindow::handleVisibleChanged(bool visible) {
 }
 
 void MainWindow::showFromTray() {
+	AyuFeatures::MemoryOptimizer::onWindowShown();
 	InvokeQueued(this, [=] {
 		updateGlobalMenu();
 	});
@@ -679,6 +681,7 @@ void MainWindow::quitFromTray() {
 }
 
 void MainWindow::activate() {
+	AyuFeatures::MemoryOptimizer::onWindowShown();
 	bool wasHidden = !isVisible();
 	setWindowState(windowState() & ~Qt::WindowMinimized);
 	setVisible(true);
@@ -1243,6 +1246,7 @@ bool MainWindow::minimizeToTray() {
 	closeWithoutDestroy();
 	controller().updateIsActiveBlur();
 	updateGlobalMenu();
+	AyuFeatures::MemoryOptimizer::onWindowHidden();
 	return true;
 }
 

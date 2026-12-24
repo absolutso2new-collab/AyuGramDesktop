@@ -238,6 +238,17 @@ void BuildReduceNetworkActivity(
 		}, [](const SearchContext &) {
 		});
 	});
+	builder.addSkip();
+	ayu.addSettingToggle({
+		.id = u"ayu/backgroundSleepMode"_q,
+		.title = rpl::single(u"Background Sleep & RAM Saver"_q),
+		.getter = &AyuSettings::backgroundSleepMode,
+		.setter = &AyuSettings::setBackgroundSleepMode,
+		.icon = { &st::menuIconPowerUsage },
+	});
+	builder.addSkip();
+	builder.addDividerText(rpl::single(
+		u"Unloads media caches and trims RAM when minimized to tray. Active calls stay unaffected."_q));
 }
 
 void BuildOtherThings(SectionBuilder &builder) {

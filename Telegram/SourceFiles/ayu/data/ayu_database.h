@@ -20,6 +20,7 @@ public:
 namespace AyuDatabase {
 
 void initialize();
+void shrinkMemory();
 
 void addEditedMessage(const EditedMessage &message);
 [[nodiscard]] std::vector<EditedMessage> getEditedMessages(

@@ -19,6 +19,7 @@ namespace {
 constexpr auto kLatestVersion = 1;
 
 std::mutex databaseMutex;
+sqlite3 *openedDatabase = nullptr;
 
 auto storage = make_storage(
 	"./tdata/ayudata.db",
@@ -269,6 +270,12 @@ void moveCurrentDatabase() {
 
 void initialize() {
 	std::lock_guard lock(databaseMutex);
+	storage.on_open = [](sqlite3 *db) {
+		if (db) {
+			sqlite3_exec(db, "PRAGMA cache_size = -2048;", nullptr, nullptr, nullptr);
+			sqlite3_exec(db, "PRAGMA mmap_size = 0;", nullptr, nullptr, nullptr);
+		}
+	};
 	try {
 		SyncSchema();
 
@@ -280,9 +287,17 @@ void initialize() {
 		RecreateDatabase();
 	}
 
+	storage.on_open = [](sqlite3 *db) {
+		openedDatabase = db;
+		if (db) {
+			sqlite3_exec(db, "PRAGMA cache_size = -2048;", nullptr, nullptr, nullptr);
+			sqlite3_exec(db, "PRAGMA mmap_size = 0;", nullptr, nullptr, nullptr);
+		}
+	};
 	try {
 		storage.open_forever();
 	} catch (const std::exception &ex) {
+		openedDatabase = nullptr;
 		LOG(("Failed to keep database open: %1").arg(ex.what()));
 	}
 
@@ -291,6 +306,26 @@ void initialize() {
 	} catch (const std::exception &ex) {
 		LOG(("Failed to enable WAL: %1").arg(ex.what()));
 	}
+}
+
+void shrinkMemory() {
+	std::lock_guard lock(databaseMutex);
+	if (!openedDatabase) {
+		return;
+	}
+	sqlite3_exec(
+		openedDatabase,
+		"PRAGMA wal_checkpoint(PASSIVE);",
+		nullptr,
+		nullptr,
+		nullptr);
+	sqlite3_exec(
+		openedDatabase,
+		"PRAGMA shrink_memory;",
+		nullptr,
+		nullptr,
+		nullptr);
+	sqlite3_db_release_memory(openedDatabase);
 }
 
 void addEditedMessage(const EditedMessage &message) {

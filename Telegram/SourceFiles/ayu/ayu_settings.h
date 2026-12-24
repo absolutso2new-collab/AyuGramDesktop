@@ -365,6 +365,7 @@ public:
 	[[nodiscard]] bool improveLinkPreviews() const { return _improveLinkPreviews.current(); }
 	[[nodiscard]] bool crashReporting() const { return _crashReporting.current(); }
 	[[nodiscard]] bool reduceNetworkActivity() const { return _reduceNetworkActivity.current(); }
+	[[nodiscard]] bool backgroundSleepMode() const { return _backgroundSleepMode.current(); }
 	[[nodiscard]] int avatarCorners() const { return _avatarCorners.current(); }
 	[[nodiscard]] bool singleCornerRadius() const { return _singleCornerRadius.current(); }
 	[[nodiscard]] bool streamerMode() const { return _streamerMode.current(); }
@@ -457,6 +458,7 @@ public:
 	void setImproveLinkPreviews(bool val);
 	void setCrashReporting(bool val);
 	void setReduceNetworkActivity(bool val);
+	void setBackgroundSleepMode(bool val);
 	void setAvatarCorners(int val);
 	void setSingleCornerRadius(bool val);
 	void setStreamerMode(bool val);
@@ -639,6 +641,8 @@ public:
 	[[nodiscard]] rpl::producer<bool> crashReportingChanges() const { return _crashReporting.changes(); }
 	[[nodiscard]] rpl::producer<bool> reduceNetworkActivityValue() const { return _reduceNetworkActivity.value(); }
 	[[nodiscard]] rpl::producer<bool> reduceNetworkActivityChanges() const { return _reduceNetworkActivity.changes(); }
+	[[nodiscard]] rpl::producer<bool> backgroundSleepModeValue() const { return _backgroundSleepMode.value(); }
+	[[nodiscard]] rpl::producer<bool> backgroundSleepModeChanges() const { return _backgroundSleepMode.changes(); }
 	[[nodiscard]] rpl::producer<int> avatarCornersValue() const { return _avatarCorners.value(); }
 	[[nodiscard]] rpl::producer<int> avatarCornersChanges() const { return _avatarCorners.changes(); }
 	[[nodiscard]] rpl::producer<bool> singleCornerRadiusValue() const { return _singleCornerRadius.value(); }
@@ -743,6 +747,7 @@ private:
 	rpl::variable<bool> _improveLinkPreviews = false;
 	rpl::variable<bool> _crashReporting = true;
 	rpl::variable<bool> _reduceNetworkActivity = false;
+	rpl::variable<bool> _backgroundSleepMode = true;
 	rpl::variable<int> _avatarCorners = 23;
 	rpl::variable<bool> _singleCornerRadius = false;
 	rpl::variable<bool> _streamerMode = false;

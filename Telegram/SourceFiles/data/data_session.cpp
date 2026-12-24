@@ -2758,6 +2758,15 @@ void Session::unloadHeavyViewParts(
 	}
 }
 
+void Session::unloadAllHeavyViewParts() {
+	if (!_heavyViewParts.empty()) {
+		for (const auto &view : base::take(_heavyViewParts)) {
+			view->unloadHeavyPart();
+		}
+	}
+	clearScheduledPhotoCache();
+}
+
 void Session::registerShownSpoiler(not_null<ViewElement*> view) {
 	_shownSpoilers.emplace(view);
 }
