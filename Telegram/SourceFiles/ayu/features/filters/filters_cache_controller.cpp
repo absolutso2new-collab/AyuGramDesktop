@@ -229,4 +229,9 @@ void invalidate(not_null<HistoryItem*> item) {
 	}
 }
 
+void clearResults() {
+	const auto lock = std::lock_guard(filteredMessagesMutex);
+	filteredMessages.clear();
+}
+
 } // namespace FiltersCacheController

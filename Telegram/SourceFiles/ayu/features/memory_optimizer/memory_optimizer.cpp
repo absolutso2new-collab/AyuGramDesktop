@@ -8,6 +8,7 @@
 
 #include "ayu/ayu_settings.h"
 #include "ayu/data/ayu_database.h"
+#include "ayu/features/filters/filters_cache_controller.h"
 #include "base/timer.h"
 #include "calls/calls_instance.h"
 #include "core/application.h"
@@ -18,7 +19,10 @@
 #include "window/main_window.h"
 #include "window/window_controller.h"
 
+#include <crl/crl_async.h>
 #include <QtGui/QPixmapCache>
+
+#include <atomic>
 
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -242,10 +246,24 @@ private:
 		}
 
 		QPixmapCache::clear();
-		AyuDatabase::shrinkMemory();
-		ReleaseHeapMemory();
+		FiltersCacheController::clearResults();
 
-		if (hasActiveCall()) {
+		const auto inCall = hasActiveCall();
+		static std::atomic<bool> bgShrinkInProgress{false};
+		if (!bgShrinkInProgress.exchange(true)) {
+			const auto releaseHeap = !inCall;
+			crl::async([releaseHeap] {
+				if (!Core::Quitting()) {
+					AyuDatabase::shrinkMemory();
+					if (releaseHeap) {
+						ReleaseHeapMemory();
+					}
+				}
+				bgShrinkInProgress.store(false);
+			});
+		}
+
+		if (inCall) {
 			if (_efficiencyActive) {
 				SetEfficiencyMode(false);
 				_efficiencyActive = false;

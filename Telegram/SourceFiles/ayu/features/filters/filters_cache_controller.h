@@ -55,5 +55,6 @@ void putFiltered(
 	const std::shared_ptr<const Cache> &matchedCache);
 
 void invalidate(not_null<HistoryItem*> item);
+void clearResults();
 
 } // namespace FiltersCacheController
